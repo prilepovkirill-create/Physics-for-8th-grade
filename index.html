@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PHYSICS NEXUS 8.0 — Повна Енциклопедія НУШ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com');
+        
+        :root { --neon-blue: #00f2ff; --neon-purple: #bc13fe; }
+        body { font-family: 'Inter', sans-serif; background: #020617; color: white; scroll-behavior: smooth; overflow-x: hidden; }
+        .cyber-font { font-family: 'Orbitron', sans-serif; }
+        
+        /* Гіпер-технологічний фон */
+        .bg-grid { background-image: radial-gradient(circle, #1e293b 1px, transparent 1px); background-size: 40px 40px; }
+        .physics-bg { position: fixed; inset: 0; z-index: -1; background: radial-gradient(circle at 50% 50%, #0f172a 0%, #020617 100%); }
+        .particle { position: absolute; background: rgba(0, 242, 255, 0.15); border-radius: 50%; animation: float 25s infinite linear; }
+        @keyframes float { 0% { transform: translateY(110vh) scale(0.5); } 100% { transform: translateY(-10vh) scale(1.2); } }
+
+        /* Ефекти скла */
+        .glass { backdrop-filter: blur(20px); background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.08); }
+        .topic-card { transition: 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); cursor: pointer; opacity: 0; transform: translateY(30px); }
+        .topic-card:hover { transform: scale(1.05) translateY(-10px); border-color: var(--neon-blue); box-shadow: 0 0 50px rgba(0, 242, 255, 0.2); }
+        .show-card { opacity: 1; transform: translateY(0); }
+
+        /* Модальні вікна */
+        .modal-overlay { display: none; position: fixed; inset: 0; z-index: 1000; align-items: center; justify-content: center; backdrop-filter: blur(40px); background: rgba(0,0,0,0.7); }
+        .modal-content { max-height: 85vh; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #3b82f6 transparent; }
+        .modal-content::-webkit-scrollbar { width: 6px; }
+        .modal-content::-webkit-scrollbar-thumb { background: #3b82f6; border-radius: 10px; }
+
+        /* Елементи форми */
+        .input-field { background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); color: white; border-radius: 15px; padding: 15px; width: 100%; transition: 0.3s; }
+        .input-field:focus { border-color: var(--neon-blue); background: rgba(0, 242, 255, 0.05); outline: none; }
+
+        /* Текстові секції */
+        .theory-section h4 { color: var(--neon-blue); font-family: 'Orbitron', sans-serif; font-size: 1.2rem; margin: 1.5rem 0 1rem; text-transform: uppercase; }
+        .theory-section p { color: #94a3b8; line-height: 1.8; margin-bottom: 1.2rem; font-size: 1.05rem; }
+        .theory-section b { color: white; }
+
+        /* Кнопки */
+        .cyber-btn { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); padding: 12px 24px; border-radius: 15px; transition: 0.3s; text-transform: uppercase; font-size: 0.7rem; font-weight: bold; letter-spacing: 1px; }
+        .cyber-btn:hover { background: var(--neon-blue); color: black; border-color: var(--neon-blue); box-shadow: 0 0 20px var(--neon-blue); }
+    </style>
+</head>
+<body class="bg-grid">
+
+    <div class="physics-bg" id="particles"></div>
+
+    <nav class="fixed top-0 w-full glass z-50 p-6 border-b border-white/5">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 class="cyber-font font-black text-2xl tracking-tighter text-blue-400">PHYSICS NEXUS</h1>
+            <div class="flex gap-4">
+                <button onclick="openTables()" class="cyber-btn border-blue-500/30">📘 ТАБЛИЦІ</button>
+                <button onclick="startExam()" class="cyber-btn border-purple-500/30 text-purple-400">📝 ЕКЗАМЕН</button>
+            </div>
+        </div>
+    </nav>
+
+    <header class="pt-48 pb-20 container mx-auto px-6 text-center">
+        <h2 class="text-6xl md:text-8xl font-black cyber-font mb-8 tracking-tighter">ВІДКРИВАЙ <br><span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-purple-500">ВСЕСВІТ</span></h2>
+        <div class="flex justify-center gap-6 mt-12">
+            <button onclick="openLab()" class="glass px-12 py-6 rounded-3xl cyber-font text-xs hover:border-cyan-400 transition border-white/10">🧪 ВІРТУАЛЬНА ЛАБОРАТОРІЯ</button>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 pb-48" id="topic-grid">
+        <!-- Картки генеруються через JS -->
+    </main>
+
+    <!-- ГОЛОВНА МОДАЛКА: ТЕОРІЯ + КАЛЬКУЛЯТОР -->
+    <div id="modal-overlay" class="modal-overlay">
+        <div class="bg-slate-950 w-full max-w-6xl rounded-[3.5rem] border border-blue-500/20 overflow-hidden shadow-2xl flex flex-col md:flex-row h-[90vh]">
+            <!-- Ліва колонка: Розрахунки -->
+            <div class="w-full md:w-[400px] p-10 bg-white/5 border-r border-white/5 overflow-y-auto">
+                <h3 id="m-title" class="cyber-font text-xl font-bold mb-6 text-blue-400 uppercase"></h3>
+                <div id="m-formula" class="text-4xl font-mono text-white mb-10 py-10 bg-black/40 rounded-[2rem] text-center border border-white/5"></div>
+                
+                <div class="space-y-6">
+                    <h5 class="text-[10px] cyber-font text-slate-500 uppercase tracking-widest font-bold">Обчислювальний модуль</h5>
+                    <div id="m-inputs" class="space-y-4">
+                        <!-- Поля вводу -->
+                    </div>
+                    <div class="p-8 bg-blue-600/10 rounded-3xl border border-blue-600/20 text-center">
+                        <span class="text-[10px] text-slate-500 uppercase block mb-2 tracking-widest">Результат:</span>
+                        <span id="m-res" class="text-4xl font-bold text-white tracking-tighter">---</span>
+                    </div>
+                </div>
+            </div>
+            <!-- Права колонка: Поглиблена теорія -->
+            <div class="flex-1 p-12 modal-content bg-slate-900/30">
+                <div id="m-theory" class="theory-section">
+                    <!-- Текст теорії -->
+                </div>
+                <button onclick="closeModal()" class="w-full mt-12 bg-white/5 hover:bg-white/10 py-5 rounded-2xl cyber-font text-xs transition border border-white/10 uppercase tracking-widest">Закрити модуль</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- МОДАЛКА ТАБЛИЦЬ -->
+    <div id="table-overlay" class="modal-overlay">
+        <div class="bg-slate-950 w-full max-w-4xl rounded-[3rem] border border-white/10 p-12 modal-content">
+            <h3 class="cyber-font text-2xl text-blue-400 mb-10 text-center uppercase">Довідник констант</h3>
+            <div id="tables-container" class="space-y-12">
+                <!-- Таблиці додаються через JS -->
+            </div>
+            <button onclick="document.getElementById('table-overlay').style.display='none'" class="w-full mt-12 bg-blue-600 py-5 rounded-2xl font-bold">ЗАКРИТИ</button>
+        </div>
+    </div>
+
+    <!-- МОДАЛКА ЛАБОРАТОРІЇ -->
+    <div id="lab-overlay" class="modal-overlay">
+        <div class="bg-slate-950 w-full max-w-5xl rounded-[4rem] border border-cyan-500/30 p-12 shadow-2xl">
+            <h2 class="cyber-font text-2xl text-cyan-400 mb-12 text-center uppercase">Симулятор: Закон Ома</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
+                <div class="space-y-10">
+                    <div>
+                        <label class="text-[10px] uppercase text-slate-500 block mb-4 font-bold tracking-widest">Напруга (U): <span id="l-u-v" class="text-white ml-2">12В</span></label>
+                        <input type="range" id="l-u" min="0" max="220" value="12" class="w-full h-1 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-cyan-400">
+                    </div>
+                    <div>
+                        <label class="text-[10px] uppercase text-slate-500 block mb-4 font-bold tracking-widest">Опір (R): <span id="l-r-v" class="text-white ml-2">24 Ом</span></label>
+                        <input type="range" id="l-r" min="1" max="1000" value="24" class="w-full h-1 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-cyan-400">
+                    </div>
+                    <div class="p-8 bg-cyan-500/5 rounded-3xl border border-cyan-500/10 text-center">
+                        <span class="text-[10px] uppercase text-slate-500 font-bold">Сила струму (I):</span>
+                        <div id="l-i" class="text-6xl font-black text-white mt-2 cyber-font">0.50 A</div>
+                    </div>
+                </div>
+                <div class="h-80 bg-black/40 rounded-[3rem] border border-white/5 relative flex items-center justify-center overflow-hidden">
+                    <div id="l-glow" class="w-48 h-48 bg-yellow-400 blur-[90px] opacity-0 transition-all duration-500"></div>
+                    <div class="z-10 text-center">
+                        <div id="l-icon" class="text-7xl mb-4 grayscale transition-all">💡</div>
+                        <p id="l-stat" class="text-slate-500 text-[10px] cyber-font uppercase tracking-widest font-bold">Система неактивна</p>
+                    </div>
+                </div>
+            </div>
+            <button onclick="document.getElementById('lab-overlay').style.display='none'" class="w-full mt-12 bg-slate-800 py-5 rounded-2xl font-bold uppercase tracking-widest text-xs">Вийти з лаби</button>
+        </div>
+    </div>
+
+    <!-- ФУТЕР ФАКТІВ -->
+    <footer class="fixed bottom-0 w-full glass p-6 text-center z-40 border-t border-white/5">
+        <p id="fact-display" class="text-sm font-light text-blue-200/60 italic transition-all duration-700"></p>
+    </footer>
+
+    <script>
+        const PHYSICS_DB = {
+            ohm: {
+                title: "Закон Ома", icon: "⚡", formula: "I = U / R",
+                inputs: [{id:'u', l:'Напруга U (В)'}, {id:'r', l:'Опір R (Ом)'}],
+                calc: (v) => v.r > 0 ? (v.u / v.r).toFixed(2) + " А" : "0.00 А",
+                theory: `
+                    <h4>1. Природа електричного опору</h4>
+                    <p>Електричний опір — це властивість провідника протидіяти впорядкованому руху вільних заряджених частинок. На мікроскопічному рівні електрони, рухаючись під дією електричного поля, постійно зіштовхуються з іонами кристалічної решітки металу. Кожне таке зіткнення призводить до втрати кінетичної енергії електрона, яка перетворюється на <b>теплову енергію</b> провідника. Саме тому провідники гріються при проходженні струму.</p>
+                    <h4>2. Математична модель</h4>
+                    <p>Георг Ом у 1827 році встановив, що сила струму (I) прямо пропорційна напрузі (U) та обернено пропорційна опору (R). Це означає, що при незмінному опорі, якщо ми збільшимо напругу у 2 рази, струм також зросте у 2 рази. Але якщо ми збільшимо опір, струм навпаки — сповільниться.</p>
+                    <h4>3. Практичне застосування</h4>
+                    <p>Закон Ома — це "алфавіт" для будь-якого електрика. Він дозволяє розраховувати параметри запобіжників, підбирати правильну товщину дротів для проводки в будинках, щоб вони не розплавилися, та визначати потужність будь-якого приладу: від зарядки смартфона до двигуна Тесли.</p>
+                    <h4>4. Одиниці вимірювання</h4>
+                    <p>В системі СІ: Сила струму — <b>Ампер (А)</b>, Напруга — <b>Вольт (В)</b>, Опір — <b>Ом (Ω)</b>. Один Ом — це опір такого провідника, в якому при напрузі 1 вольт тече струм силою 1 ампер.</p>
+                `
+            },
+            heat: {
+                title: "Теплоємність", icon: "🔥", formula: "Q = c·m·Δt",
+                inputs: [{id:'c', l:'Пит. теплоємність'}, {id:'m', l:'Маса m (кг)'}, {id:'dt', l:'Різниця темп. (C)'}],
+                calc: (v) => (v.c * v.m * v.dt).toLocaleString() + " Дж",
+                theory: `
+                    <h4>1. Внутрішня енергія тіл</h4>
+                    <p>Кожне тіло має внутрішню енергію — це сума кінетичної енергії хаотичного руху молекул та потенціальної енергії їхньої взаємодії. Кількість теплоти (Q) — це енергія, яку тіло отримує або втрачає в процесі теплопередачі.</p>
+                    <h4>2. Питома теплоємність (c)</h4>
+                    <p>Це унікальний "код" речовини. Питома теплоємність показує, скільки джоулів енергії треба дати 1 кг речовини, щоб нагріти її на 1 градус. Наприклад, <b>вода</b> має величезну теплоємність — 4200 Дж/кг·°C. Це робить її ідеальним теплоносієм.</p>
+                    <h4>3. Кліматичний парадокс</h4>
+                    <p>Завдяки високій теплоємності води, моря та океани працюють як гігантські акумулятори тепла. Влітку вони вбирають сонячне жар, а взимку повільно його віддають. Саме тому біля великих водойм клімат значно м'якший, ніж у пустелі, де пісок нагрівається і остигає миттєво.</p>
+                `
+            },
+            lens: {
+                title: "Оптика", icon: "🔍", formula: "D = 1 / F",
+                inputs: [{id:'f', l:'Фокусна відст. F (м)'}],
+                calc: (v) => v.f !== 0 ? (1 / v.f).toFixed(2) + " дптр" : "---",
+                theory: `
+                    <h4>1. Заломлення світла</h4>
+                    <p>Світло змінює свій напрямок, коли переходить з одного прозорого середовища в інше. Лінза — це інструмент, який керує цим процесом. Оптична сила <b>D</b> вимірюється в діоптріях (дптр) і показує, наскільки сильно лінза заломлює промені.</p>
+                    <h4>2. Збиральні та розсіювальні лінзи</h4>
+                    <p>Якщо лінза збирає промені в одну точку (фокус), її сила позитивна. Якщо ж вона розсіює світло — негативна. Окуляри для зору працюють саме за цим принципом: вони допомагають нашому кришталику фокусувати зображення точно на сітківці ока.</p>
+                `
+            },
+            melt: {
+                title: "Плавлення", icon: "🧊", formula: "Q = λ · m",
+                inputs: [{id:'l', l:'Пит. теплота плав.'}, {id:'m', l:'Маса m (кг)'}],
+                calc: (v) => (v.l * v.m).toLocaleString() + " Дж",
+                theory: `
+                    <h4>1. Енергія руйнування</h4>
+                    <p>Плавлення — це перехід речовини з твердого стану в рідкий. Головний секрет фізики: поки лід тане, його температура <b>не підвищується</b>, навіть якщо ми його гріємо на потужному вогні. Вся енергія Q витрачається виключно на руйнування кристалічної решітки льоду.</p>
+                    <h4>2. Питома теплота плавлення (λ)</h4>
+                    <p>Це енергія, необхідна для перетворення 1 кг твердого тіла на рідину при температурі плавлення. Для льоду ця величина становить величезні 332 000 Дж/кг.</p>
+                `
+            }
+        };
+
+        const TABLES_DATA = [
+            {t: "Теплоємність (c), Дж/кгС", d: [{n:"Вода",v:4200},{n:"Лід",v:2100},{n:"Залізо",v:460},{n:"Мідь",v:400}]},
+            {t: "Питомий опір (ρ), Ом·мм²/м", d: [{n:"Срібло",v:0.016},{n:"Мідь",v:0.017},{n:"Ніхром",v:1.1},{n:"Залізо",v:0.1}]},
+            {t: "Теплота плавлення (λ), кДж/кг", d: [{n:"Лід",v:332},{n:"Залізо",v:270},{n:"Мідь",v:213},{n:"Свинець",v:24}]}
+        ];
+
+        const FACTS = [
+            "Блискавка в 5 разів гарячіша за поверхню Сонця.",
+            "Звук у воді поширюється у 4 рази швидше, ніж у повітрі.",
+            "Електричний струм рухається майже зі швидкістю світла.",
+            "Атоми людини на 99.9% складаються з порожнечі.",
+            "Гаряча вода може замерзнути швидше за холодну."
+        ];
+
+        // Ініціалізація карток
+        const grid = document.getElementById('topic-grid');
+        Object.keys(PHYSICS_DB).forEach((key, i) => {
+            const t = PHYSICS_DB[key];
+            const div = document.createElement('div');
+            div.className = "topic-card glass p-10 rounded-[3rem] text-center";
+            div.innerHTML = `<div class="text-6xl mb-6">${t.icon}</div><h3 class="cyber-font text-xl">${t.title}</h3>`;
+            div.onclick = () => openTopic(key);
+            grid.appendChild(div);
+            setTimeout(() => div.classList.add('show-card'), i * 150);
+        });
+
+        // ВИПРАВЛЕНА ФУНКЦІЯ: Відкриття теми (очищує калькулятор)
+        function openTopic(id) {
+            const t = PHYSICS_DB[id];
+            const overlay = document.getElementById('modal-overlay');
+            const inBox = document.getElementById('m-inputs');
+            const resDisplay = document.getElementById('m-res');
+
+            // 1. Очищення старих даних
+            inBox.innerHTML = '';
+            resDisplay.innerText = "---";
+            document.getElementById('m-title').innerText = t.title;
+            document.getElementById('m-formula').innerText = t.formula;
+            document.getElementById('m-theory').innerHTML = t.theory;
+
+            // 2. Створення нових полів (локальний об'єкт значень)
+            const currentVals = {};
+            t.inputs.forEach(i => {
+                currentVals[i.id] = 0;
+                const d = document.createElement('div');
+                d.innerHTML = `<label class="text-[10px] uppercase block mb-2 opacity-50 font-bold">${i.l}</label>
+                               <input type="number" id="in-${id}-${i.id}" class="input-field" placeholder="0">`;
+                inBox.appendChild(d);
+                
+                const input = d.querySelector('input');
+                input.oninput = () => {
+                    currentVals[i.id] = parseFloat(input.value) || 0;
+                    resDisplay.innerText = t.calc(currentVals);
+                };
+            });
+
+            overlay.style.display = 'flex';
+        }
+
+        function closeModal() { document.getElementById('modal-overlay').style.display = 'none'; }
+
+        // Довідник констант
+        function openTables() {
+            const cont = document.getElementById('tables-container');
+            cont.innerHTML = TABLES_DATA.map(tab => `
+                <div class="bg-white/5 p-8 rounded-3xl border border-white/10">
+                    <h5 class="text-blue-400 font-bold mb-6 text-sm uppercase tracking-widest">${tab.t}</h5>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                        ${tab.d.map(i => `<div class="p-4 bg-black/40 rounded-xl border border-white/5 text-center">
+                            <span class="text-[10px] text-slate-500 block uppercase mb-1">${i.n}</span>
+                            <span class="text-lg font-bold">${i.v}</span>
+                        </div>`).join('')}
+                    </div>
+                </div>
+            `).join('');
+            document.getElementById('table-overlay').style.display = 'flex';
+        }
+
+        // Лабораторія
+        function openLab() {
+            const uIn = document.getElementById('l-u'); const rIn = document.getElementById('l-r');
+            const update = () => {
+                const u = uIn.value; const r = rIn.value;
+                const i = (u / r).toFixed(2);
+                document.getElementById('l-u-v').innerText = u + 'В';
+                document.getElementById('l-r-v').innerText = r + ' Ом';
+                document.getElementById('l-i').innerText = i + ' А';
+                const brightness = Math.min(u / 60, 1.8);
+                document.getElementById('l-glow').style.opacity = u > 0 ? brightness : 0;
+                document.getElementById('l-icon').style.filter = u > 0 ? `grayscale(0) brightness(${1 + brightness})` : 'grayscale(1)';
+                document.getElementById('l-stat').innerText = u > 0 ? (i > 5 ? "НЕБЕЗПЕКА!" : "СИСТЕМА АКТИВНА") : "ВИМКНЕНО";
+            };
+            uIn.oninput = update; rIn.oninput = update;
+            update();
+            document.getElementById('lab-overlay').style.display = 'flex';
+        }
+
+        // Рандомні факти
+        let factIdx = 0;
+        function updateFact() {
+            const box = document.getElementById('fact-display');
+            box.style.opacity = 0;
+            setTimeout(() => {
+                box.innerText = "Чи знаєте ви, що... " + FACTS[factIdx];
+                box.style.opacity = 1;
+                factIdx = (factIdx + 1) % FACTS.length;
+            }, 600);
+        }
+        setInterval(updateFact, 8000);
+        updateFact();
+
+        // Фоновий ефект часток
+        const pBox = document.getElementById('particles');
+        for(let i=0; i<40; i++){
+            const p = document.createElement('div'); p.className = 'particle';
+            p.style.width = p.style.height = Math.random()*5+2+'px';
+            p.style.left = Math.random()*100+'vw';
+            p.style.animationDuration = Math.random()*20+15+'s';
+            pBox.appendChild(p);
+        }
+    </script>
+</body>
+</html>
